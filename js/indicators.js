@@ -85,5 +85,34 @@
     return out;
   }
 
-  window.WFInd = { supertrend, trendScore, donchianBand, connorsRsi };
+  // ---- Basic indicators (shown for reference; not part of the backtested signals) ----
+  function ema(x, n) {
+    const out = new Array(x.length).fill(null), k = 2 / (n + 1);
+    let e = null, sum = 0, cnt = 0;
+    for (let i = 0; i < x.length; i++) {
+      const v = x[i]; if (v === null) continue;
+      if (e === null) { sum += v; cnt++; if (cnt === n) { e = sum / n; out[i] = e; } }
+      else { e = v * k + e * (1 - k); out[i] = e; }
+    }
+    return out;
+  }
+  function rsi14(b) { return rsi(b.map(x => x.close), 14); }
+  function macd(b, f = 12, s = 26, sig = 9) {
+    const c = b.map(x => x.close), ef = ema(c, f), es = ema(c, s);
+    const line = c.map((_, i) => ef[i] === null || es[i] === null ? null : ef[i] - es[i]);
+    const signal = ema(line, sig);
+    const hist = line.map((v, i) => v === null || signal[i] === null ? null : v - signal[i]);
+    return { line, signal, hist };
+  }
+  function bollinger(b, n = 20, m = 2) {
+    const c = b.map(x => x.close), mid = new Array(c.length).fill(null), up = mid.slice(), lo = mid.slice();
+    for (let i = n - 1; i < c.length; i++) {
+      let s = 0; for (let k = i - n + 1; k <= i; k++) s += c[k];
+      const mean = s / n; let v = 0; for (let k = i - n + 1; k <= i; k++) v += (c[k] - mean) ** 2;
+      const sd = Math.sqrt(v / n); mid[i] = mean; up[i] = mean + m * sd; lo[i] = mean - m * sd;
+    }
+    return { mid, up, lo };
+  }
+
+  window.WFInd = { supertrend, trendScore, donchianBand, connorsRsi, ema, rsi14, macd, bollinger };
 })();

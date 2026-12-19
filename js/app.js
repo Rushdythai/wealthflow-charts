@@ -18,7 +18,8 @@
     cat: 'all',
     asset: (qs.get('asset') || store.get('wf-chart-asset', C.ASSETS[0].id)).toUpperCase(),
     tf: qs.get('tf') || store.get('wf-chart-tf', C.DEFAULT_TF),
-    bars: null, req: 0
+    bars: null, req: 0,
+    basic: (store.get('wf-basic', '') || '').split(',').filter(Boolean)
   };
   if (!C.ASSETS.some(a => a.id === S.asset)) S.asset = C.ASSETS[0].id;
   if (!TF_SEC[S.tf]) S.tf = C.DEFAULT_TF;
@@ -59,6 +60,14 @@
     $('assets').innerHTML = C.ASSETS.filter(a => S.cat === 'all' || a.cls === S.cat).map(a =>
       `<button class="as ${a.id === S.asset ? 'on' : ''}" role="tab" aria-selected="${a.id === S.asset}" data-id="${a.id}"><i style="background:${a.color}">${a.label || a.id[0]}</i>${a.cls === 'gold' && S.lang === 'th' ? 'ทองคำ' : a.id}<small>${a.cls === 'th' ? t('th') : a.venue}</small></button>`).join('');
     $('assets').querySelectorAll('.as').forEach(b => b.onclick = () => open(b.dataset.id));
+
+    const BASIC = [['ema', 'bEma', '#d4a72c'], ['bb', 'bBb', '#8b5cf6'], ['rsi', 'bRsi', '#0ea5a4'], ['macd', 'bMacd', '#f97316']];
+    $('basic').innerHTML = `<span class="lbl">${t('basicLbl')}</span>` + BASIC.map(([k, l, c]) =>
+      `<button data-b="${k}" class="${S.basic.includes(k) ? 'on' : ''}" aria-pressed="${S.basic.includes(k)}"><i style="${S.basic.includes(k) ? 'background:' + c : ''}"></i>${t(l)}</button>`).join('');
+    $('basic').querySelectorAll('button').forEach(b => b.onclick = () => {
+      const k = b.dataset.b; S.basic = S.basic.includes(k) ? S.basic.filter(x => x !== k) : [...S.basic, k];
+      store.set('wf-basic', S.basic.join(',')); renderNav(); if (S.bars) draw();
+    });
 
     $('tf').innerHTML = C.TIMEFRAMES.map(f => `<button data-tf="${f.id}" class="${f.id === S.tf ? 'on' : ''}">${f[S.lang]}</button>`).join('');
     $('tf').querySelectorAll('button').forEach(b => b.onclick = () => { S.tf = b.dataset.tf; store.set('wf-chart-tf', S.tf); renderNav(); load(); });
@@ -146,7 +155,34 @@
       autoscaleInfoProvider: () => ({ priceRange: { minValue: 0, maxValue: 100 } }) }, 1);
     cr.setData(b.map((x, i) => crsi[i] === null ? { time: T(i) } : { time: T(i), value: crsi[i] }));
     [10, 90].forEach(p => cr.createPriceLine({ price: p, color: css('--muted'), lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: '' }));
-    const panes = c.panes(); if (panes[1]) panes[1].setHeight(110);
+    // Basic indicators (reference only, no signal labels).
+    const close = b.map(x => x.close), lineOpt = (color, w = 1.2) => ({ color, lineWidth: w, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });
+    const put = (ser, arr) => ser.setData(b.map((x, i) => arr[i] === null ? { time: T(i) } : { time: T(i), value: arr[i] }));
+    if (S.basic.includes('ema')) {
+      [[20, '#d4a72c'], [50, '#e07b39'], [200, '#8a6bd1']].forEach(([n, col]) => put(c.addSeries(LW.LineSeries, lineOpt(col)), window.WFInd.ema(close, n)));
+    }
+    if (S.basic.includes('bb')) {
+      const bb = window.WFInd.bollinger(b);
+      [bb.up, bb.mid, bb.lo].forEach((arr, k) => put(c.addSeries(LW.LineSeries, { ...lineOpt('#8b5cf6', 1), lineStyle: k === 1 ? 2 : 0 }), arr));
+    }
+    let pane = 2;
+    if (S.basic.includes('rsi')) {
+      const r = c.addSeries(LW.LineSeries, { ...lineOpt('#0ea5a4', 1.5), lastValueVisible: true, priceFormat: { type: 'custom', formatter: v => v.toFixed(0) },
+        autoscaleInfoProvider: () => ({ priceRange: { minValue: 0, maxValue: 100 } }) }, pane);
+      put(r, window.WFInd.rsi14(b));
+      [30, 70].forEach(p => r.createPriceLine({ price: p, color: css('--muted'), lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: '' }));
+      pane++;
+    }
+    if (S.basic.includes('macd')) {
+      const m = window.WFInd.macd(b);
+      const h = c.addSeries(LW.HistogramSeries, { priceLineVisible: false, lastValueVisible: false, priceFormat: { type: 'custom', formatter: fmt } }, pane);
+      h.setData(b.map((x, i) => m.hist[i] === null ? { time: T(i) } : { time: T(i), value: m.hist[i], color: (m.hist[i] >= 0 ? up : dn) + '99' }));
+      put(c.addSeries(LW.LineSeries, { ...lineOpt('#2563eb', 1.4), priceFormat: { type: 'custom', formatter: fmt } }, pane), m.line);
+      put(c.addSeries(LW.LineSeries, { ...lineOpt('#f97316', 1.4), priceFormat: { type: 'custom', formatter: fmt } }, pane), m.signal);
+      pane++;
+    }
+    $('chart').parentElement.style.setProperty('--extra', ((pane - 2) * 110) + 'px');
+    const panes = c.panes(); panes.forEach((p, k) => { if (k > 0) p.setHeight(100); });
 
     // Markers: trend regime changes (debounced) for all; Connors RSI <10 only where it passed (US stocks).
     const score = window.WFInd.trendScore(b), marks = [];
@@ -200,6 +236,7 @@
       <div class="evid"><em class="ok">${t('pass')}</em><div>${t('evTrend')}</div></div>
       <div class="evid"><em class="${crsiEv[0]}">${t(crsiEv[1])}</em><div>${t(crsiEv[2])}</div></div>
       <div class="evid"><em class="no">${t('fail')}</em><div>${t('evSt')}</div></div>
+      <div class="evid"><em class="no">${t('na')}</em><div>${t('evBasic')}</div></div>
       <div class="note">${t('method')}</div>`;
   }
 

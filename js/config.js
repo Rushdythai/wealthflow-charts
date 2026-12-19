@@ -16,7 +16,6 @@ window.WF_CONFIG = {
     { id: 'DOT',  name: 'Polkadot',  cls: 'crypto', source: 'binance', symbol: 'DOTUSDT',  kucoin: 'DOT-USDT',  venue: 'KuCoin', color: '#e6007a' },
     { id: 'NEAR', name: 'NEAR Protocol', cls: 'crypto', source: 'binance', symbol: 'NEARUSDT', kucoin: 'NEAR-USDT', venue: 'KuCoin', color: '#24272a' },
     { id: 'ICP',  name: 'Internet Computer', cls: 'crypto', source: 'binance', symbol: 'ICPUSDT', kucoin: 'ICP-USDT', venue: 'KuCoin', color: '#3b00b9' },
-    { id: 'PNUT', name: 'Peanut the Squirrel', cls: 'crypto', source: 'binance', symbol: 'PNUTUSDT', kucoin: 'PNUT-USDT', venue: 'KuCoin', color: '#b7791f' },
     { id: 'PANW', name: 'Palo Alto Networks', cls: 'us', source: 'yahoo', symbol: 'PANW', venue: 'Dime', color: '#c8102e' },
     { id: 'LLY',  name: 'Eli Lilly', cls: 'us', source: 'yahoo', symbol: 'LLY', venue: 'Dime', color: '#d52b1e' },
     { id: 'QCOM', name: 'Qualcomm', cls: 'us', source: 'yahoo', symbol: 'QCOM', venue: 'Dime', color: '#3253dc' },

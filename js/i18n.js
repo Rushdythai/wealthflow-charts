@@ -20,6 +20,8 @@ window.WF_I18N = {
     mUp: 'เทรนด์ขึ้น 3/3', mDown: 'เทรนด์ลง 0/3', mOver: 'ขายมากเกิน',
     loading: 'กำลังโหลดกราฟ…', noChart: 'ไม่มีกราฟสำหรับสินทรัพย์นี้', noChartSub: 'ดึงข้อมูลราคาไม่ได้ในตอนนี้ ลองกรอบเวลาอื่นหรือกลับมาใหม่ภายหลัง',
     needProxy: 'ต้องตั้งค่า PROXY_URL ใน js/config.js ก่อน จึงจะดึงราคาหุ้นและทองได้ (ดู README)',
+    basicLbl: 'ตัวพื้นฐาน (ดูประกอบ):', bEma: 'EMA 20/50/200', bBb: 'Bollinger', bRsi: 'RSI 14', bMacd: 'MACD',
+    evBasic: 'ตัวพื้นฐาน (EMA, Bollinger, RSI, MACD) แสดงไว้ดูประกอบ ไม่มีป้ายสัญญาณ เพราะไม่ได้อยู่ในชุดที่ทดสอบ',
     pending: 'แท่งล่าสุดยังไม่ปิด', updated: 'อัปเดต', light: 'สว่าง', dark: 'มืด', ch24: 'จากแท่งก่อน', demo: 'โหมดตัวอย่าง: ข้อมูลย้อนหลัง ไม่ใช่ราคาสด'
   },
   en: {
@@ -43,6 +45,8 @@ window.WF_I18N = {
     mUp: 'Trend up 3/3', mDown: 'Trend down 0/3', mOver: 'Oversold',
     loading: 'Loading chart…', noChart: 'No chart for this asset', noChartSub: 'Price data is unavailable right now. Try another timeframe or come back later.',
     needProxy: 'Set PROXY_URL in js/config.js to load stocks and gold (see README)',
+    basicLbl: 'Basics (reference):', bEma: 'EMA 20/50/200', bBb: 'Bollinger', bRsi: 'RSI 14', bMacd: 'MACD',
+    evBasic: 'Basic indicators (EMA, Bollinger, RSI, MACD) are shown for reference only, with no signal labels, as they were not part of the tested set',
     pending: 'Latest bar still open', updated: 'Updated', light: 'Light', dark: 'Dark', ch24: 'vs previous bar', demo: 'Demo mode: historical data, not live prices'
   }
 };
