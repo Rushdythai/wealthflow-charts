@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>WealthFlow · กราฟเทคนิค</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/charts.css">
+<script>try{var t=localStorage.getItem('wf-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <div class="brand"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>WealthFlow</div>
+    <a class="nav" data-app="#invest" data-i="nav1"></a>
+    <a class="nav" data-app="#goals" data-i="nav2"></a>
+    <a class="nav" data-app="#edit" data-i="nav3"></a>
+    <a class="nav on" href="#" aria-current="page"><span data-i="nav4"></span><span class="new" data-i="isNew"></span></a>
+    <div class="upd"><span class="dot"></span><span id="upd"></span></div>
+  </aside>
+  <main>
+    <div class="top">
+      <div class="sechead"><h1 data-i="title"></h1><p data-i="sub"></p></div>
+      <div class="toggle" role="group" aria-label="Language"><button data-lang="th">TH</button><button data-lang="en">EN</button></div>
+      <div class="toggle" role="group" aria-label="Theme"><button data-theme-btn="light" data-i="light"></button><button data-theme-btn="dark" data-i="dark"></button></div>
+    </div>
+    <nav class="cats" id="cats" aria-label="Asset type"></nav>
+    <div class="assets" id="assets" role="tablist"></div>
+    <div class="grid">
+      <section class="panel">
+        <div class="chead">
+          <div class="sym"><div class="lg" id="logo"></div><div><b id="symName"></b><span id="symSub"></span></div></div>
+          <div><div class="px" id="px"></div></div><div class="chg" id="chg"></div>
+        </div>
+        <div class="tf" id="tf" role="group" aria-label="Timeframe"></div>
+        <div class="legend" id="legend"></div>
+        <div class="chartbox"><div id="chart"></div>
+          <div class="state" id="state"><div><b id="stateTitle"></b><span id="stateSub"></span></div></div>
+        </div>
+        <div class="banner" id="banner"></div>
+      </section>
+      <div class="side">
+        <section class="panel card" id="summary"></section>
+        <section class="panel card" id="evidence"></section>
+      </div>
+    </div>
+    <div class="attr">Charts by <a href="https://www.tradingview.com/" target="_blank" rel="noopener">TradingView Lightweight Charts™</a></div>
+  </main>
+</div>
+<nav class="tabbar">
+  <a data-app="#invest" data-i="nav1"></a><a data-app="#goals" data-i="nav2"></a><a data-app="#edit" data-i="nav3"></a><a class="on" href="#" data-i="nav4"></a>
+</nav>
+<script src="https://unpkg.com/lightweight-charts@5.0.9/dist/lightweight-charts.standalone.production.js"></script>
+<script src="js/config.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/indicators.js"></script>
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

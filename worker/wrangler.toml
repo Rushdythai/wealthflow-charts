@@ -1,0 +1,7 @@
+name = "wealthflow-proxy"
+main = "worker.js"
+compatibility_date = "2025-06-01"
+
+[vars]
+# Put your site's address here (e.g. "https://yourname.github.io") so only your page can use the proxy.
+ALLOWED_ORIGIN = "*"
