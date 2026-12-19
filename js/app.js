@@ -142,7 +142,8 @@
 
     const crsi = window.WFInd.connorsRsi(b);
     const cr = c.addSeries(LW.LineSeries, { color: acc, lineWidth: 1.5, priceLineVisible: false, lastValueVisible: true,
-      priceFormat: { type: 'custom', formatter: v => v.toFixed(0) } }, 1);
+      priceFormat: { type: 'custom', formatter: v => v.toFixed(0) },
+      autoscaleInfoProvider: () => ({ priceRange: { minValue: 0, maxValue: 100 } }) }, 1);
     cr.setData(b.map((x, i) => crsi[i] === null ? { time: T(i) } : { time: T(i), value: crsi[i] }));
     [10, 90].forEach(p => cr.createPriceLine({ price: p, color: css('--muted'), lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: '' }));
     const panes = c.panes(); if (panes[1]) panes[1].setHeight(110);
