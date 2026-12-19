@@ -3,7 +3,7 @@ window.WF_CONFIG = {
   // URL of your deployed Cloudflare Worker (see worker/ and README). Needed for
   // US stocks, Thai stocks and gold (Yahoo Finance) and the KuCoin fallback.
   // Crypto from Binance works without it.
-  PROXY_URL: '', // e.g. 'https://wealthflow-proxy.yourname.workers.dev'
+  PROXY_URL: 'https://wealthflow-proxy.rushdythai-daylight.workers.dev', // e.g. 'https://wealthflow-proxy.yourname.workers.dev'
 
   // Link back to the main WealthFlow app (used by the sidebar items).
   APP_URL: '../',
