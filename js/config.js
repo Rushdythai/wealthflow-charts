@@ -6,7 +6,7 @@ window.WF_CONFIG = {
   PROXY_URL: 'https://wealthflow-proxy.rushdythai-daylight.workers.dev', // e.g. 'https://wealthflow-proxy.yourname.workers.dev'
 
   // Link back to the main WealthFlow app (used by the sidebar items).
-  APP_URL: '../',
+  APP_URL: 'https://wealthflow-ashy.vercel.app/',
 
   DEFAULT_TF: '4h',
 
