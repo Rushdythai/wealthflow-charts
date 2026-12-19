@@ -3,6 +3,24 @@
   const C = window.WF_CONFIG, I18N = window.WF_I18N, LW = window.LightweightCharts;
   const $ = id => document.getElementById(id);
   const qs = new URLSearchParams(location.search);
+  // The main WealthFlow app passes the live holdings as ?assets=DOT.c,PANW.u,CHG.t,GOLD.g so new buys show up here by themselves.
+  if (qs.get('assets')) {
+    const CLS = { c: 'crypto', u: 'us', t: 'th', g: 'gold' }, PALETTE = ['#e6007a', '#3253dc', '#0a7a44', '#c8102e', '#7c3aed', '#0e7490', '#b45309', '#2d3748'];
+    const known = Object.fromEntries(C.ASSETS.map(a => [a.id + '.' + a.cls, a]));
+    const list = qs.get('assets').split(',').map(x => x.trim()).filter(Boolean).map((tok, i) => {
+      const [id, k] = tok.toUpperCase().split('.'), cls = CLS[(k || '').toLowerCase()];
+      if (!id || !cls || !/^[A-Z0-9-]{1,12}$/.test(id)) return null;
+      if (known[id + '.' + cls]) return known[id + '.' + cls];
+      if (cls === 'gold') return C.ASSETS.find(a => a.cls === 'gold');
+      const color = PALETTE[i % PALETTE.length];
+      if (cls === 'crypto') return { id, name: id, cls, source: 'binance', symbol: id + 'USDT', kucoin: id + '-USDT', venue: 'Crypto', color };
+      return { id, name: id, cls, source: 'yahoo', symbol: cls === 'th' ? id + '.BK' : id, venue: 'Dime', color };
+    }).filter(Boolean);
+    const order = ['crypto', 'us', 'th', 'gold'];
+    if (list.length) C.ASSETS = [...new Map(list.map(a => [a.id + a.cls, a])).values()].sort((a, b) => order.indexOf(a.cls) - order.indexOf(b.cls));
+  }
+  if (qs.get('theme') === 'dark' || qs.get('theme') === 'light') { document.documentElement.dataset.theme = qs.get('theme'); try { localStorage.setItem('wf-theme', qs.get('theme')); } catch (e) {} }
+  if (qs.get('lang') === 'th' || qs.get('lang') === 'en') { try { localStorage.setItem('wf-lang', qs.get('lang')); } catch (e) {} }
   const DEMO = qs.has('demo');
   const TF_SEC = { '15m': 900, '30m': 1800, '1h': 3600, '4h': 14400, '1d': 86400, '1w': 604800, '1M': 2678400 };
   const TESTED = { crypto: ['4h', '1d'], us: ['1d'], th: [], gold: ['1d'] };
