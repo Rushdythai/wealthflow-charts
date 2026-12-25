@@ -34,7 +34,7 @@ window.WF_CONFIG = {
     { id: '1h',  th: '1ชม.',  en: '1h' },
     { id: '4h',  th: '4ชม.',  en: '4h' },
     { id: '1d',  th: '1วัน',  en: '1D' },
-    { id: '1w',  th: '1สัปดาห์', en: '1W' },
-    { id: '1M',  th: '1เดือน', en: '1M' }
+    { id: '1w',  th: '1สัปดาห์', thShort: '1สป.', en: '1W' },
+    { id: '1M',  th: '1เดือน', thShort: '1ด.', en: '1M' }
   ]
 };

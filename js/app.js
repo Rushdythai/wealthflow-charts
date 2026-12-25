@@ -52,10 +52,17 @@
   if (!C.ASSETS.some(a => a.id === S.asset)) S.asset = C.ASSETS[0].id;
   if (!TF_SEC[S.tf]) S.tf = C.DEFAULT_TF;
 
+  // Phone layout: same breakpoint as css/charts.css.
+  const phone = window.matchMedia('(max-width:860px)');
+  let evOpen = false;
+  phone.addEventListener('change', () => { if (S.bars) draw(); });
+  // Bring the selected item into view inside its own row, without moving the page.
+  const reveal = box => { const on = box.querySelector('.on'); if (on && box.scrollWidth > box.clientWidth) box.scrollLeft = on.offsetLeft - box.offsetLeft - (box.clientWidth - on.offsetWidth) / 2; };
   const t = k => I18N[S.lang][k] || k;
   const asset = () => C.ASSETS.find(a => a.id === S.asset);
   const css = k => getComputedStyle(document.documentElement).getPropertyValue(k).trim();
   const fmt = v => {
+    if (v === 0) return '0';
     const a = Math.abs(v), d = a >= 1000 ? 2 : a >= 10 ? 2 : a >= 1 ? 3 : a >= 0.01 ? 4 : 6;
     return v.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
   };
@@ -64,6 +71,7 @@
   // ---------- static text, toggles ----------
   function applyText() {
     document.documentElement.lang = S.lang;
+    document.querySelector('meta[name=theme-color]').content = css('--bg');
     document.querySelectorAll('[data-i]').forEach(el => { el.textContent = t(el.dataset.i); });
     document.querySelectorAll('[data-lang]').forEach(b => b.classList.toggle('on', b.dataset.lang === S.lang));
     document.querySelectorAll('[data-theme-btn]').forEach(b => b.classList.toggle('on', b.dataset.themeBtn === S.theme));
@@ -94,14 +102,15 @@
 
     const BASIC = [['ema', 'bEma', '#d4a72c'], ['bb', 'bBb', '#8b5cf6'], ['rsi', 'bRsi', '#0ea5a4'], ['macd', 'bMacd', '#f97316']];
     $('basic').innerHTML = `<span class="lbl">${t('basicLbl')}</span>` + BASIC.map(([k, l, c]) =>
-      `<button data-b="${k}" class="${S.basic.includes(k) ? 'on' : ''}" aria-pressed="${S.basic.includes(k)}"><i style="${S.basic.includes(k) ? 'background:' + c : ''}"></i>${t(l)}</button>`).join('');
+      `<button data-b="${k}" class="${S.basic.includes(k) ? 'on' : ''}" aria-pressed="${S.basic.includes(k)}"><i style="${S.basic.includes(k) ? 'background:' + c : ''}"></i>${t(l).split(' ')[0]}<span class="wide">${t(l).slice(t(l).split(' ')[0].length)}</span></button>`).join('');
     $('basic').querySelectorAll('button').forEach(b => b.onclick = () => {
       const k = b.dataset.b; S.basic = S.basic.includes(k) ? S.basic.filter(x => x !== k) : [...S.basic, k];
       store.set('wf-basic', S.basic.join(',')); applyText(); renderNav(); if (S.bars) draw();
     });
 
-    $('tf').innerHTML = C.TIMEFRAMES.map(f => `<button data-tf="${f.id}" class="${f.id === S.tf ? 'on' : ''}">${f[S.lang]}</button>`).join('');
+    $('tf').innerHTML = C.TIMEFRAMES.map(f => `<button data-tf="${f.id}" class="${f.id === S.tf ? 'on' : ''}"><span class="wide">${f[S.lang]}</span><span class="slim">${f[S.lang + 'Short'] || f[S.lang]}</span></button>`).join('');
     $('tf').querySelectorAll('button').forEach(b => b.onclick = () => { S.tf = b.dataset.tf; store.set('wf-chart-tf', S.tf); renderNav(); load(); });
+    ['cats', 'assets', 'tf'].forEach(k => reveal($(k)));
   }
 
   // ---------- chart ----------
@@ -110,12 +119,15 @@
     if (chart) { chart.remove(); chart = null; }
     chart = LW.createChart($('chart'), {
       autoSize: true,
-      layout: { background: { type: 'solid', color: css('--panel') }, textColor: css('--muted'), fontFamily: 'Inter, "IBM Plex Sans Thai", system-ui, sans-serif', fontSize: 11,
+      layout: { background: { type: 'solid', color: css('--panel') }, textColor: css('--muted'), fontFamily: 'Inter, "IBM Plex Sans Thai", system-ui, sans-serif', fontSize: phone.matches ? 10 : 11,
         panes: { separatorColor: css('--line'), separatorHoverColor: css('--chip') }, attributionLogo: false },
       grid: { vertLines: { color: 'transparent' }, horzLines: { color: css('--line') } },
       rightPriceScale: { borderColor: css('--line') },
-      timeScale: { borderColor: css('--line'), timeVisible: !['1d', '1w', '1M'].includes(S.tf), secondsVisible: false, rightOffset: 4 },
-      crosshair: { mode: 0 }
+      timeScale: { borderColor: css('--line'), timeVisible: !['1d', '1w', '1M'].includes(S.tf), secondsVisible: false, rightOffset: phone.matches ? 7 : 4 },
+      crosshair: { mode: 0 },
+      // A vertical swipe that starts on the chart scrolls the page; sideways swipes and pinches still move the chart.
+      handleScroll: { vertTouchDrag: false },
+      handleScale: { axisPressedMouseMove: { time: true, price: !phone.matches } }
     });
     return chart;
   }
@@ -130,7 +142,7 @@
     store.set('wf-chart-asset', a.id);
     $('logo').style.background = a.color; $('logo').textContent = a.label || a.id.slice(0, 2);
     $('symName').textContent = a.source === 'binance' ? `${a.id} / USDT` : (a.cls === 'gold' ? (S.lang === 'th' ? 'ทองคำ' : 'Gold') : a.id);
-    $('symSub').textContent = `${S.lang === 'th' && a.nameTh ? a.nameTh : a.name} · ${a.symbol}${a.ref ? ' · ' + t('refOnly') : ''}`;
+    $('symSub').textContent = `${S.lang === 'th' && a.nameTh ? a.nameTh : a.name} · ${a.ref ? t('refOnly') : a.symbol}`;
     $('px').textContent = ''; $('chg').textContent = '';
     showState(t('loading'));
     applyText();
@@ -253,13 +265,15 @@
         marks.push({ time: T(i), position: 'belowBar', color: acc, shape: 'circle', text: t('mOver') });
     }
     marks.sort((x, y) => x.time - y.time);
+    // On phones only the two latest markers carry text; older ones keep just the symbol so labels do not pile up.
+    if (phone.matches) marks.forEach((m, k) => { if (k < marks.length - 2) m.text = ''; });
     LW.createSeriesMarkers(candles, marks);
 
-    c.timeScale().setVisibleLogicalRange({ from: Math.max(0, n - 140), to: n + 3 });
+    c.timeScale().setVisibleLogicalRange({ from: Math.max(0, n - (phone.matches ? 75 : 140)), to: n + (phone.matches ? 7 : 3) });
 
     const last = b[n - 1], prev = b[n - 2], ch = (last.close / prev.close - 1) * 100;
     $('px').textContent = currency(a) + fmt(last.close);
-    $('chg').textContent = `${ch >= 0 ? '▲ +' : '▼ '}${ch.toFixed(2)}% ${t('ch24')}`;
+    $('chg').textContent = `${ch >= 0 ? '▲ +' : '▼ '}${ch.toFixed(2)}% ${phone.matches ? '' : t('ch24')}`;
     $('chg').style.color = ch >= 0 ? up : dn;
     $('banner').textContent = DEMO ? t('demo') : (lastClosed < n - 1 ? t('pending') : '');
     $('banner').classList.toggle('show', !!$('banner').textContent);
@@ -298,13 +312,14 @@
     const basicEv = a.cls === 'crypto' ? [[...OK, S.tf === '4h' ? 'evEma_c4h' : 'evEma_c1d'], [...NO, 'evBb_c'], [...NO, 'evRsi_c'], [...NO, 'evMacd']]
       : a.cls === 'us' ? [[...WEAK, 'evEma_us'], [...WEAK, 'evBb_us'], [...NO, 'evRsi_us'], [...NO, 'evMacd']] : [['no', 'na', 'evBasicNa']];
     const untested = !TESTED[a.cls].includes(S.tf);
-    $('evidence').innerHTML = `<h3>${t('evidence')}</h3>${untested ? `<div class="warn">${t('untested')}</div>` : ''}
+    $('evidence').innerHTML = `<details${!phone.matches || evOpen ? ' open' : ''}><summary><h3>${t('evidence')}</h3></summary>${untested ? `<div class="warn">${t('untested')}</div>` : ''}
       <div class="evid"><em class="ok">${t('pass')}</em><div>${t(a.cls === 'crypto' ? (S.tf === '4h' ? 'evTrend_c4h' : 'evTrend_c1d') : a.cls === 'us' ? 'evTrend_us' : 'evTrend')}</div></div>
       ${a.cls === 'crypto' ? `<div class="evid"><em class="ok">${t('pass')}</em><div>${t(S.tf === '4h' ? 'evBtc_c4h' : 'evBtc_c1d')}</div></div>` : ''}
       ${a.cls === 'crypto' ? '' : `<div class="evid"><em class="${crsiEv[0]}">${t(crsiEv[1])}</em><div>${t(crsiEv[2])}</div></div>`}
       <div class="evid"><em class="no">${t('fail')}</em><div>${t('evSt')}</div></div>
       ${basicEv.map(([c, l, k]) => `<div class="evid"><em class="${c}">${t(l)}</em><div>${t(k)}</div></div>`).join('')}
-      <div class="note">${t('method')}</div>`;
+      <div class="note">${t('method')}</div></details>`;
+    $('evidence').firstChild.ontoggle = e => { if (phone.matches) evOpen = e.target.open; };
   }
 
   function open(id, tf) {

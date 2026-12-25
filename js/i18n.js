@@ -1,5 +1,6 @@
 window.WF_I18N = {
   th: {
+    tab1: 'พอร์ต', tab2: 'เป้าหมาย', tab3: 'แก้ไข', tab4: 'กราฟ',
     nav1: 'ติดตามการลงทุน', nav2: 'เป้าหมายการออม', nav3: 'แก้ไขสินทรัพย์', nav4: 'กราฟเทคนิค', isNew: 'ใหม่',
     title: 'กราฟเทคนิค', sub: 'สัญญาณที่ผ่านการทดสอบย้อนหลังแล้ว ใช้ค่าตั้งเดียวกันทุกสินทรัพย์',
     all: 'ทั้งหมด', crypto: 'คริปโต', us: 'หุ้นสหรัฐ', th: 'หุ้นไทย', gold: 'ทองคำ',
@@ -46,6 +47,7 @@ window.WF_I18N = {
     pending: 'แท่งล่าสุดยังไม่ปิด', updated: 'อัปเดต', light: 'สว่าง', dark: 'มืด', ch24: 'จากแท่งก่อน', demo: 'โหมดตัวอย่าง: ข้อมูลย้อนหลัง ไม่ใช่ราคาสด'
   },
   en: {
+    tab1: 'Portfolio', tab2: 'Goals', tab3: 'Edit', tab4: 'Charts',
     nav1: 'Investment tracking', nav2: 'Savings goal', nav3: 'Edit holdings', nav4: 'Technical charts', isNew: 'New',
     title: 'Technical charts', sub: 'Backtested signals, same fixed settings for every asset',
     all: 'All', crypto: 'Crypto', us: 'US stocks', th: 'Thai stocks', gold: 'Gold',
