@@ -19,6 +19,11 @@
     const order = ['crypto', 'us', 'th', 'gold'];
     if (list.length) C.ASSETS = [...new Map(list.map(a => [a.id + a.cls, a])).values()].sort((a, b) => order.indexOf(a.cls) - order.indexOf(b.cls));
   }
+  // Bitcoin is always listed after the held coins: it is the market filter for crypto, even when not held.
+  if (!C.ASSETS.some(a => a.id === 'BTC' && a.cls === 'crypto')) {
+    const rest = C.ASSETS.filter(a => a.cls !== 'crypto');
+    C.ASSETS = [...C.ASSETS.filter(a => a.cls === 'crypto'), { id: 'BTC', name: 'Bitcoin', cls: 'crypto', source: 'binance', symbol: 'BTCUSDT', kucoin: 'BTC-USDT', venue: 'Reference', color: '#f7931a', ref: true }, ...rest];
+  }
   if (qs.get('theme') === 'dark' || qs.get('theme') === 'light') { document.documentElement.dataset.theme = qs.get('theme'); try { localStorage.setItem('wf-theme', qs.get('theme')); } catch (e) {} }
   if (qs.get('lang') === 'th' || qs.get('lang') === 'en') { try { localStorage.setItem('wf-lang', qs.get('lang')); } catch (e) {} }
   const DEMO = qs.has('demo');
@@ -124,7 +129,7 @@
     store.set('wf-chart-asset', a.id);
     $('logo').style.background = a.color; $('logo').textContent = a.label || a.id.slice(0, 2);
     $('symName').textContent = a.source === 'binance' ? `${a.id} / USDT` : (a.cls === 'gold' ? (S.lang === 'th' ? 'ทองคำ' : 'Gold') : a.id);
-    $('symSub').textContent = `${S.lang === 'th' && a.nameTh ? a.nameTh : a.name} · ${a.symbol}`;
+    $('symSub').textContent = `${S.lang === 'th' && a.nameTh ? a.nameTh : a.name} · ${a.symbol}${a.ref ? ' · ' + t('refOnly') : ''}`;
     $('px').textContent = ''; $('chg').textContent = '';
     showState(t('loading'));
     applyText();
