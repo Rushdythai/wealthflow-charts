@@ -58,7 +58,10 @@
   phone.addEventListener('change', () => { if (S.bars) draw(); });
   // Bring the selected item into view inside its own row, without moving the page.
   const reveal = box => { const on = box.querySelector('.on'); if (on && box.scrollWidth > box.clientWidth) box.scrollLeft = on.offsetLeft - box.offsetLeft - (box.clientWidth - on.offsetWidth) / 2; };
-  const isNew = k => { const age = Date.now() - Date.parse(((C.NEW || {})[k] || '') + 'T00:00:00+07:00'); return age >= 0 && age < 3 * 864e5; };
+  // A badge goes away the first time its button is pressed (remembered on this device), or after 3 days.
+  const seen = () => store.get('wf-seen-new', '').split(',');
+  const markSeen = k => { const id = k + '@' + ((C.NEW || {})[k] || ''); if (isNew(k)) store.set('wf-seen-new', [...seen().filter(Boolean), id].slice(-40).join(',')); };
+  const isNew = k => { if (seen().includes(k + '@' + ((C.NEW || {})[k] || ''))) return false; const age = Date.now() - Date.parse(((C.NEW || {})[k] || '') + 'T00:00:00+07:00'); return age >= 0 && age < 3 * 864e5; };
   const dateTxt = d => new Date(d + 'T12:00:00+07:00').toLocaleDateString(S.lang === 'th' ? 'th-TH' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
   const badge = k => isNew(k) ? `<em class="new" title="${t('appUpd')} ${dateTxt(C.NEW[k])}">${t('isNew')}</em>` : '';
   const t = k => I18N[S.lang][k] || k;
@@ -74,7 +77,6 @@
   // ---------- static text, toggles ----------
   function applyText() {
     document.documentElement.lang = S.lang;
-    const nav = document.querySelector('.nav .new'); nav.hidden = !isNew('charts'); nav.title = `${t('appUpd')} ${dateTxt(C.NEW.charts)}`;
     $('appUpd').textContent = `${t('appUpd')} ${dateTxt(Object.values(C.NEW).sort().pop())}`;
     document.querySelector('meta[name=theme-color]').content = css('--bg');
     document.querySelectorAll('[data-i]').forEach(el => { el.textContent = t(el.dataset.i); });
@@ -103,13 +105,13 @@
 
     $('assets').innerHTML = C.ASSETS.filter(a => S.cat === 'all' || a.cls === S.cat).map(a =>
       `<button class="as ${a.id === S.asset ? 'on' : ''}" role="tab" aria-selected="${a.id === S.asset}" data-id="${a.id}"><i style="background:${a.color}">${a.label || a.id[0]}</i>${a.cls === 'gold' && S.lang === 'th' ? 'ทองคำ' : a.id}${a.ref ? badge('BTC') : ''}<small>${a.cls === 'th' ? t('th') : a.venue}</small></button>`).join('');
-    $('assets').querySelectorAll('.as').forEach(b => b.onclick = () => open(b.dataset.id));
+    $('assets').querySelectorAll('.as').forEach(b => b.onclick = () => { markSeen(b.dataset.id); open(b.dataset.id); });
 
     const BASIC = [['ema', 'bEma', '#d4a72c'], ['bb', 'bBb', '#8b5cf6'], ['rsi', 'bRsi', '#0ea5a4'], ['macd', 'bMacd', '#f97316']];
     $('basic').innerHTML = `<span class="lbl">${t('basicLbl')}</span>` + BASIC.map(([k, l, c]) =>
       `<button data-b="${k}" class="${S.basic.includes(k) ? 'on' : ''}" aria-pressed="${S.basic.includes(k)}"><i style="${S.basic.includes(k) ? 'background:' + c : ''}"></i>${t(l).split(' ')[0]}<span class="wide">${t(l).slice(t(l).split(' ')[0].length)}</span>${badge(k)}</button>`).join('');
     $('basic').querySelectorAll('button').forEach(b => b.onclick = () => {
-      const k = b.dataset.b; S.basic = S.basic.includes(k) ? S.basic.filter(x => x !== k) : [...S.basic, k];
+      const k = b.dataset.b; markSeen(k); S.basic = S.basic.includes(k) ? S.basic.filter(x => x !== k) : [...S.basic, k];
       store.set('wf-basic', S.basic.join(',')); applyText(); renderNav(); if (S.bars) draw();
     });
 
@@ -304,7 +306,7 @@
       // Position size for a 1% portfolio risk. Halved because real losses often overshoot the line, and capped at 25% (audit-summary.md).
       const gap = v.stLine !== null && v.stDir === 1 ? (v.price - v.stLine) / v.price * 100 : 0;
       const risk = gap > 0 ? `<div class="k">${t('risk').replace('{g}', gap.toFixed(1)).replace('{s}', Math.min(25, Math.max(1, Math.floor(50 / gap))))}</div>` : '';
-      const btcRow = v.btcUp === null ? '' : `<div class="row"><div><div class="k">${t('btc')} ${badge('btcMarket')}</div></div><span class="pill ${v.btcUp ? 'up' : 'dn'}">${t(v.btcUp ? 'btcUp' : 'btcDn')}</span></div>`;
+      const btcRow = v.btcUp === null ? '' : `<div class="row"><div><div class="k">${t('btc')} ${badge('BTC')}</div></div><span class="pill ${v.btcUp ? 'up' : 'dn'}">${t(v.btcUp ? 'btcUp' : 'btcDn')}</span></div>`;
       $('summary').innerHTML = `<h3>${t('summary')}</h3>
         <div class="row"><div><div class="k">${t('trend')}</div><div class="meter">${[0, 1, 2].map(k => `<i class="${k < (sc || 0) ? 'f' : ''}"></i>`).join('')}</div></div><span class="pill ${cls}">${tl}</span></div>${btcRow}
         <div class="row"><div><div class="k">${t('stop')}</div><div class="stat">${t('level')} <b>${v.stLine === null ? '–' : fmt(v.stLine)}</b></div>${risk}</div><span class="pill ${v.stDir === 1 ? 'up' : 'dn'}">${v.stDir === 1 ? t('above') : t('below')}</span></div>

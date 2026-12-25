@@ -8,15 +8,13 @@ window.WF_CONFIG = {
   // Link back to the main WealthFlow app (used by the sidebar items).
   APP_URL: 'https://wealthflow-ashy.vercel.app/',
 
-  // "New" badges: each shows for 3 days from its date (Thai time), then disappears by itself.
+  // "New" badges: each disappears the first time its button is pressed, or 3 days after its date (Thai time).
   // Every time something is added or updated, put the date here.
   NEW: {
-    charts: '2026-12-25',    // menu item: phone layout, tested EMA/Bollinger/RSI/MACD
     BTC: '2026-12-25',       // Bitcoin button
     ema: '2026-12-25',       // EMA button: signal labels and status row
     rsi: '2026-12-25',       // RSI button: event dots
-    macd: '2026-12-25',      // MACD button: event dots
-    btcMarket: '2026-12-25'  // "Crypto market" row in the summary
+    macd: '2026-12-25'      // MACD button: event dots
   },
 
   DEFAULT_TF: '4h',
