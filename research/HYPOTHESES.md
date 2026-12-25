@@ -48,3 +48,27 @@ Groups: crypto 1D, crypto 4h, US stocks 1D, gold 1D. No parameter is changed aft
 
 Robustness rule (also fixed in advance): any B1-B10 cell that passes FDR is re-tested against a stricter null that shifts all
 assets' event dates by one common random offset, keeping the clustering of events across assets. It must also reach p < 0.05.
+
+# Addendum 2: trader-style upgrades (written before any of these tests was run, 2026-12-25)
+
+Same data, split, bootstrap, shift-null and FDR (its own family) as the basic-indicator addendum. The OOS segment has now been
+used by earlier rounds, so any pass here is weaker evidence than a first-look pass.
+
+Event rules (vs the asset's own base): 
+| ID | Hypothesis | Horizon |
+|----|------------|---------|
+| U1 | Connors RSI < 10 while close > EMA200 (pullback in uptrend): above base | 5 |
+| U2 | Connors RSI < 10 while close < EMA200: above base | 5 |
+| U3 | Close crosses below lower Bollinger while close > EMA200: above base | 10 |
+| U4 | RSI14 crosses below 30 while close > EMA200: above base | 10 |
+| U5 | EMA20 crosses above EMA50 while EMA50 > EMA200: above base | 20 |
+
+Exposure rules (vs buy-and-hold; shallower max drawdown, Sharpe not lower, in both segments; 0.1% cost per unit of turnover):
+| ID | Rule |
+|----|------|
+| U6 | Donchian 20/55/100 score / 3 as position size (reference rule already on the chart) |
+| U7 | Average of U6 and EMA50>EMA200 (0/1) |
+| U8 | Long only while past 12-month return > 0 (crypto 1D: 365 bars, stocks: 252, 4h: 2190) |
+| U9 | Volatility sizing: min(1, 90-day trailing median vol / 20-bar vol), always invested |
+| U10 | U6 x U9 |
+| U11 | Crypto only: U6, but only while BTC > its EMA200 |

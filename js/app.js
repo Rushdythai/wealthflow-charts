@@ -27,6 +27,8 @@
   // Basic indicators that passed the 25 Dec 2026 test, by class|timeframe (research/basic-summary.md). Anything absent gets no coloured signal.
   const BASIC_PASS = { emaRegime: ['crypto|1d', 'crypto|4h'], emaWeak: ['crypto|1d', 'us|1d'], bbLow: ['us|1d'] };
   const passed = k => BASIC_PASS[k].includes(asset().cls + '|' + S.tf);
+  // Market filter for coins: trend score only counts while BTC is above its EMA200 (research/upgrade-summary.md, U11).
+  const BTC = { id: 'BTC', source: 'binance', symbol: 'BTCUSDT', kucoin: 'BTC-USDT' };
   const CLASSES = ['crypto', 'us', 'th', 'gold'];
 
   const store = {
@@ -128,8 +130,9 @@
     applyText();
     try {
       const bars = await window.WFData.load(a, S.tf);
+      const btc = a.cls === 'crypto' && TESTED.crypto.includes(S.tf) ? await window.WFData.load(BTC, S.tf).catch(() => null) : null;
       if (my !== S.req) return;
-      S.bars = bars; draw();
+      S.bars = bars; S.btc = btc; draw();
     } catch (e) {
       if (my !== S.req) return;
       S.bars = null; if (chart) { chart.remove(); chart = null; }
@@ -253,7 +256,12 @@
     $('banner').textContent = DEMO ? t('demo') : (lastClosed < n - 1 ? t('pending') : '');
     $('banner').classList.toggle('show', !!$('banner').textContent);
 
-    renderSide({ score: score[lastClosed], stLine: st.line[lastClosed], stDir: st.dir[lastClosed], crsi: crsi[lastClosed], basic: basicNow });
+    let btcUp = null;
+    if (a.cls === 'crypto' && S.btc) {
+      const e = window.WFInd.ema(S.btc.map(x => x.close), 200), j = S.btc.findIndex(x => x.time === b[lastClosed].time);
+      if (j >= 0 && e[j] !== null) btcUp = S.btc[j].close > e[j];
+    }
+    renderSide({ btcUp, price: b[lastClosed].close, score: score[lastClosed], stLine: st.line[lastClosed], stDir: st.dir[lastClosed], crsi: crsi[lastClosed], basic: basicNow });
   }
 
   // ---------- side cards ----------
@@ -266,9 +274,13 @@
       const crsiPass = a.cls === 'us';
       const crPill = !crsiPass ? `<span class="pill nu">${t('crsiNoLabel')}</span>`
         : v.crsi !== null && v.crsi < 10 ? `<span class="pill up">${t('crsiOver')}</span>` : `<span class="pill nu">${t('crsiNone')}</span>`;
+      // Position size so that hitting the stop line loses 1% of the portfolio.
+      const gap = v.stLine !== null && v.stDir === 1 ? (v.price - v.stLine) / v.price * 100 : 0;
+      const risk = gap > 0 ? `<div class="k">${t('risk').replace('{g}', gap.toFixed(1)).replace('{s}', Math.min(100, Math.floor(100 / gap)))}</div>` : '';
+      const btcRow = v.btcUp === null ? '' : `<div class="row"><div><div class="k">${t('btc')}</div></div><span class="pill ${v.btcUp ? 'up' : 'dn'}">${t(v.btcUp ? 'btcUp' : 'btcDn')}</span></div>`;
       $('summary').innerHTML = `<h3>${t('summary')}</h3>
-        <div class="row"><div><div class="k">${t('trend')}</div><div class="meter">${[0, 1, 2].map(k => `<i class="${k < (sc || 0) ? 'f' : ''}"></i>`).join('')}</div></div><span class="pill ${cls}">${tl}</span></div>
-        <div class="row"><div><div class="k">${t('stop')}</div><div class="stat">${t('level')} <b>${v.stLine === null ? '–' : fmt(v.stLine)}</b></div></div><span class="pill ${v.stDir === 1 ? 'up' : 'dn'}">${v.stDir === 1 ? t('above') : t('below')}</span></div>
+        <div class="row"><div><div class="k">${t('trend')}</div><div class="meter">${[0, 1, 2].map(k => `<i class="${k < (sc || 0) ? 'f' : ''}"></i>`).join('')}</div></div><span class="pill ${cls}">${tl}</span></div>${btcRow}
+        <div class="row"><div><div class="k">${t('stop')}</div><div class="stat">${t('level')} <b>${v.stLine === null ? '–' : fmt(v.stLine)}</b></div>${risk}</div><span class="pill ${v.stDir === 1 ? 'up' : 'dn'}">${v.stDir === 1 ? t('above') : t('below')}</span></div>
         <div class="row"><div><div class="k">Connors RSI (3,2,100)</div><div class="stat">${t('latest')} <b>${v.crsi === null ? '–' : v.crsi.toFixed(1)}</b></div></div>${crPill}</div>` + ['ema', 'bb', 'rsi', 'macd'].map(k => v.basic[k]).filter(Boolean).map(x =>
         `<div class="row"><div><div class="k">${x.label}</div><div class="stat">${t('latest')} <b>${x.v}</b></div></div><span class="pill ${x.c}">${t(x.k)}</span></div>`).join('')
         + (v.basic.rsi || v.basic.macd ? `<p class="note">${t('greyNote')}</p>` : '');
@@ -279,7 +291,8 @@
       : a.cls === 'us' ? [[...OK, 'evEma_us'], [...OK, 'evBb_us'], [...NO, 'evRsi_us'], [...NO, 'evMacd']] : [['no', 'na', 'evBasicNa']];
     const untested = !TESTED[a.cls].includes(S.tf);
     $('evidence').innerHTML = `<h3>${t('evidence')}</h3>${untested ? `<div class="warn">${t('untested')}</div>` : ''}
-      <div class="evid"><em class="ok">${t('pass')}</em><div>${t('evTrend')}</div></div>
+      <div class="evid"><em class="ok">${t('pass')}</em><div>${t(a.cls === 'crypto' ? (S.tf === '4h' ? 'evTrend_c4h' : 'evTrend_c1d') : a.cls === 'us' ? 'evTrend_us' : 'evTrend')}</div></div>
+      ${a.cls === 'crypto' ? `<div class="evid"><em class="ok">${t('pass')}</em><div>${t(S.tf === '4h' ? 'evBtc_c4h' : 'evBtc_c1d')}</div></div>` : ''}
       <div class="evid"><em class="${crsiEv[0]}">${t(crsiEv[1])}</em><div>${t(crsiEv[2])}</div></div>
       <div class="evid"><em class="no">${t('fail')}</em><div>${t('evSt')}</div></div>
       ${basicEv.map(([c, l, k]) => `<div class="evid"><em class="${c}">${t(l)}</em><div>${t(k)}</div></div>`).join('')}
