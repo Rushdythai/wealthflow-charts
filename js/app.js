@@ -24,6 +24,9 @@
   const DEMO = qs.has('demo');
   const TF_SEC = { '15m': 900, '30m': 1800, '1h': 3600, '4h': 14400, '1d': 86400, '1w': 604800, '1M': 2678400 };
   const TESTED = { crypto: ['4h', '1d'], us: ['1d'], th: [], gold: ['1d'] };
+  // Basic indicators that passed the 25 Dec 2026 test, by class|timeframe (research/basic-summary.md). Anything absent gets no coloured signal.
+  const BASIC_PASS = { emaRegime: ['crypto|1d', 'crypto|4h'], emaWeak: ['crypto|1d', 'us|1d'], bbLow: ['us|1d'] };
+  const passed = k => BASIC_PASS[k].includes(asset().cls + '|' + S.tf);
   const CLASSES = ['crypto', 'us', 'th', 'gold'];
 
   const store = {
@@ -61,6 +64,8 @@
     $('upd').textContent = t('updated') + ' ' + new Date().toLocaleTimeString(S.lang === 'th' ? 'th-TH' : 'en-GB', { hour: '2-digit', minute: '2-digit' });
     const lg = [['var(--accent)', 'lgBand', '.5'], ['var(--up)', 'lgSt', '1'], ['var(--accent)', 'lgCrsi', '1']];
     if (asset().cls !== 'gold') lg.push(['var(--muted)', 'lgVol', '.5']);
+    if (S.basic.includes('ema')) lg.push(['#d4a72c', 'EMA 20', '1'], ['#e07b39', 'EMA 50', '1'], ['#ec4899', 'EMA 200', '1']);
+    if (S.basic.includes('bb')) lg.push(['#8b5cf6', 'bBb', '1']);
     $('legend').innerHTML = lg.map(([c, k, o]) => `<span><i style="background:${c};opacity:${o}"></i>${t(k)}</span>`).join('');
   }
   document.querySelectorAll('[data-lang]').forEach(b => b.onclick = () => { S.lang = b.dataset.lang; store.set('wf-lang', S.lang); renderAll(false); });
@@ -84,7 +89,7 @@
       `<button data-b="${k}" class="${S.basic.includes(k) ? 'on' : ''}" aria-pressed="${S.basic.includes(k)}"><i style="${S.basic.includes(k) ? 'background:' + c : ''}"></i>${t(l)}</button>`).join('');
     $('basic').querySelectorAll('button').forEach(b => b.onclick = () => {
       const k = b.dataset.b; S.basic = S.basic.includes(k) ? S.basic.filter(x => x !== k) : [...S.basic, k];
-      store.set('wf-basic', S.basic.join(',')); renderNav(); if (S.bars) draw();
+      store.set('wf-basic', S.basic.join(',')); applyText(); renderNav(); if (S.bars) draw();
     });
 
     $('tf').innerHTML = C.TIMEFRAMES.map(f => `<button data-tf="${f.id}" class="${f.id === S.tf ? 'on' : ''}">${f[S.lang]}</button>`).join('');
@@ -173,21 +178,37 @@
       autoscaleInfoProvider: () => ({ priceRange: { minValue: 0, maxValue: 100 } }) }, 1);
     cr.setData(b.map((x, i) => crsi[i] === null ? { time: T(i) } : { time: T(i), value: crsi[i] }));
     [10, 90].forEach(p => cr.createPriceLine({ price: p, color: css('--muted'), lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: '' }));
-    // Basic indicators (reference only, no signal labels).
+    // Basic indicators. Coloured markers only where the rule passed; RSI/MACD events are grey dots in their own panes.
+    const marks = [], basicNow = {}, grey = css('--muted');
+    const dots = (ser, arr, hit) => { const d = []; for (let i = 1; i <= lastClosed; i++) if (arr[i] !== null && arr[i - 1] !== null && hit(i)) d.push({ time: T(i), position: 'inBar', color: grey, shape: 'circle', size: 0.6 }); LW.createSeriesMarkers(ser, d); };
+    const crossed = (x, y, i) => [x[i], y[i], x[i - 1], y[i - 1]].some(v => v === null) ? 0 : x[i - 1] <= y[i - 1] && x[i] > y[i] ? 1 : x[i - 1] >= y[i - 1] && x[i] < y[i] ? -1 : 0;
     const close = b.map(x => x.close), lineOpt = (color, w = 1.2) => ({ color, lineWidth: w, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });
     const put = (ser, arr) => ser.setData(b.map((x, i) => arr[i] === null ? { time: T(i) } : { time: T(i), value: arr[i] }));
     if (S.basic.includes('ema')) {
-      [[20, '#d4a72c'], [50, '#e07b39'], [200, '#8a6bd1']].forEach(([n, col]) => put(c.addSeries(LW.LineSeries, lineOpt(col)), window.WFInd.ema(close, n)));
+      const E = [20, 50, 200].map(p => window.WFInd.ema(close, p));
+      ['#d4a72c', '#e07b39', '#ec4899'].forEach((col, k) => put(c.addSeries(LW.LineSeries, lineOpt(col)), E[k]));
+      for (let i = 1; i <= lastClosed; i++) {
+        const x = passed('emaRegime') ? crossed(E[1], E[2], i) : 0;
+        if (x) marks.push({ time: T(i), position: x > 0 ? 'belowBar' : 'aboveBar', color: x > 0 ? up : dn, shape: 'square', text: t(x > 0 ? 'mEmaOn' : 'mEmaOff') });
+        if (passed('emaWeak') && crossed(E[0], E[1], i) < 0) marks.push({ time: T(i), position: 'aboveBar', color: dn, shape: 'circle', text: t('mEmaWeak') });
+      }
+      const a5 = E[1][lastClosed], a2 = E[2][lastClosed];
+      basicNow.ema = a2 === null || a2 === undefined ? null : { v: fmt(a2), k: a5 > a2 ? 'emaUp' : 'emaDn', c: passed('emaRegime') ? (a5 > a2 ? 'up' : 'dn') : 'nu', label: 'EMA 200' };
     }
     if (S.basic.includes('bb')) {
       const bb = window.WFInd.bollinger(b);
       [bb.up, bb.mid, bb.lo].forEach((arr, k) => put(c.addSeries(LW.LineSeries, { ...lineOpt('#8b5cf6', 1), lineStyle: k === 1 ? 2 : 0 }), arr));
+      if (passed('bbLow')) for (let i = 1; i <= lastClosed; i++) if (crossed(close, bb.lo, i) < 0) marks.push({ time: T(i), position: 'belowBar', color: up, shape: 'circle', text: t('mBb') });
+      const p = close[lastClosed], lo = bb.lo[lastClosed], hi = bb.up[lastClosed], z = p < lo ? 'bbLow' : p > hi ? 'bbHigh' : 'bbIn';
+      basicNow.bb = { v: `${fmt(lo)} – ${fmt(hi)}`, k: z, c: z === 'bbLow' && passed('bbLow') ? 'up' : 'nu', label: 'Bollinger (20,2)' };
     }
     let pane = 2;
     if (S.basic.includes('rsi')) {
       const r = c.addSeries(LW.LineSeries, { ...lineOpt('#0ea5a4', 1.5), lastValueVisible: true, priceFormat: { type: 'custom', formatter: v => v.toFixed(0) },
         autoscaleInfoProvider: () => ({ priceRange: { minValue: 0, maxValue: 100 } }) }, pane);
-      put(r, window.WFInd.rsi14(b));
+      const rv = window.WFInd.rsi14(b); put(r, rv);
+      dots(r, rv, i => (rv[i] < 30 && rv[i - 1] >= 30) || (rv[i] > 70 && rv[i - 1] <= 70));
+      const x = rv[lastClosed]; basicNow.rsi = { v: x === null ? '–' : x.toFixed(1), k: x < 30 ? 'rsiLow' : x > 70 ? 'rsiHigh' : 'rsiMid', c: 'nu', label: 'RSI 14' };
       [30, 70].forEach(p => r.createPriceLine({ price: p, color: css('--muted'), lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: '' }));
       pane++;
     }
@@ -195,15 +216,17 @@
       const m = window.WFInd.macd(b);
       const h = c.addSeries(LW.HistogramSeries, { priceLineVisible: false, lastValueVisible: false, priceFormat: { type: 'custom', formatter: fmt } }, pane);
       h.setData(b.map((x, i) => m.hist[i] === null ? { time: T(i) } : { time: T(i), value: m.hist[i], color: (m.hist[i] >= 0 ? up : dn) + '99' }));
-      put(c.addSeries(LW.LineSeries, { ...lineOpt('#2563eb', 1.4), priceFormat: { type: 'custom', formatter: fmt } }, pane), m.line);
+      const ml = c.addSeries(LW.LineSeries, { ...lineOpt('#2563eb', 1.4), priceFormat: { type: 'custom', formatter: fmt } }, pane);
+      put(ml, m.line); dots(ml, m.line, i => crossed(m.line, m.signal, i) !== 0);
+      const x = m.hist[lastClosed]; if (x !== null) basicNow.macd = { v: fmt(m.line[lastClosed]), k: x >= 0 ? 'macdUp' : 'macdDn', c: 'nu', label: 'MACD (12,26,9)' };
       put(c.addSeries(LW.LineSeries, { ...lineOpt('#f97316', 1.4), priceFormat: { type: 'custom', formatter: fmt } }, pane), m.signal);
       pane++;
     }
     $('chart').parentElement.style.setProperty('--extra', ((pane - 2) * 110) + 'px');
-    const panes = c.panes(); panes.forEach((p, k) => { if (k > 0) p.setHeight(100); });
+    const panes = c.panes(); panes.forEach((p, k) => p.setStretchFactor(k > 0 ? 1 : 4));
 
     // Markers: trend regime changes (debounced) for all; Connors RSI <10 only where it passed (US stocks).
-    const score = window.WFInd.trendScore(b), marks = [];
+    const score = window.WFInd.trendScore(b);
     let reg = null, lastMark = -99;
     for (let i = 1; i <= lastClosed; i++) {
       const r = score[i] === 3 ? 1 : score[i] === 0 ? -1 : null;
@@ -230,7 +253,7 @@
     $('banner').textContent = DEMO ? t('demo') : (lastClosed < n - 1 ? t('pending') : '');
     $('banner').classList.toggle('show', !!$('banner').textContent);
 
-    renderSide({ score: score[lastClosed], stLine: st.line[lastClosed], stDir: st.dir[lastClosed], crsi: crsi[lastClosed] });
+    renderSide({ score: score[lastClosed], stLine: st.line[lastClosed], stDir: st.dir[lastClosed], crsi: crsi[lastClosed], basic: basicNow });
   }
 
   // ---------- side cards ----------
@@ -246,15 +269,20 @@
       $('summary').innerHTML = `<h3>${t('summary')}</h3>
         <div class="row"><div><div class="k">${t('trend')}</div><div class="meter">${[0, 1, 2].map(k => `<i class="${k < (sc || 0) ? 'f' : ''}"></i>`).join('')}</div></div><span class="pill ${cls}">${tl}</span></div>
         <div class="row"><div><div class="k">${t('stop')}</div><div class="stat">${t('level')} <b>${v.stLine === null ? '–' : fmt(v.stLine)}</b></div></div><span class="pill ${v.stDir === 1 ? 'up' : 'dn'}">${v.stDir === 1 ? t('above') : t('below')}</span></div>
-        <div class="row"><div><div class="k">Connors RSI (3,2,100)</div><div class="stat">${t('latest')} <b>${v.crsi === null ? '–' : v.crsi.toFixed(1)}</b></div></div>${crPill}</div>`;
+        <div class="row"><div><div class="k">Connors RSI (3,2,100)</div><div class="stat">${t('latest')} <b>${v.crsi === null ? '–' : v.crsi.toFixed(1)}</b></div></div>${crPill}</div>` + ['ema', 'bb', 'rsi', 'macd'].map(k => v.basic[k]).filter(Boolean).map(x =>
+        `<div class="row"><div><div class="k">${x.label}</div><div class="stat">${t('latest')} <b>${x.v}</b></div></div><span class="pill ${x.c}">${t(x.k)}</span></div>`).join('')
+        + (v.basic.rsi || v.basic.macd ? `<p class="note">${t('greyNote')}</p>` : '');
     }
     const crsiEv = { us: ['ok', 'pass', 'evCrsiUs'], crypto: ['no', 'fail', 'evCrsiCrypto'], gold: ['no', 'na', 'evCrsiGold'], th: ['no', 'na', 'evCrsiTh'] }[a.cls];
+    const OK = ['ok', 'pass'], NO = ['no', 'fail'];
+    const basicEv = a.cls === 'crypto' ? [[...OK, S.tf === '4h' ? 'evEma_c4h' : 'evEma_c1d'], [...NO, 'evBb_c'], [...NO, 'evRsi_c'], [...NO, 'evMacd']]
+      : a.cls === 'us' ? [[...OK, 'evEma_us'], [...OK, 'evBb_us'], [...NO, 'evRsi_us'], [...NO, 'evMacd']] : [['no', 'na', 'evBasicNa']];
     const untested = !TESTED[a.cls].includes(S.tf);
     $('evidence').innerHTML = `<h3>${t('evidence')}</h3>${untested ? `<div class="warn">${t('untested')}</div>` : ''}
       <div class="evid"><em class="ok">${t('pass')}</em><div>${t('evTrend')}</div></div>
       <div class="evid"><em class="${crsiEv[0]}">${t(crsiEv[1])}</em><div>${t(crsiEv[2])}</div></div>
       <div class="evid"><em class="no">${t('fail')}</em><div>${t('evSt')}</div></div>
-      <div class="evid"><em class="no">${t('na')}</em><div>${t('evBasic')}</div></div>
+      ${basicEv.map(([c, l, k]) => `<div class="evid"><em class="${c}">${t(l)}</em><div>${t(k)}</div></div>`).join('')}
       <div class="note">${t('method')}</div>`;
   }
 

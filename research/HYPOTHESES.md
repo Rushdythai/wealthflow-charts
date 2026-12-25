@@ -22,3 +22,29 @@ Null: same number of random dates per asset (bootstrap, 2000 reps). BH-FDR q=0.0
 | H13 | Relative strength: asset/benchmark ratio crossing above its 50-bar SMA predicts positive 20-bar excess return vs benchmark (stocks vs NDX, alts vs BTC, gold vs equities) | 20 bars |
 | H14 | Volume confirmation (breakout bar volume > 1.5x 20-bar average) raises the 20-bar return after a Donchian-20 breakout (crypto & stocks only) | 20 bars |
 | H15 | On 4h crypto bars, Supertrend flips and z50 extremes carry less edge per event than on 1D (noise) | 20 / 10 bars |
+
+# Addendum: basic indicators (written before any of these tests was run, 2026-12-25)
+
+Same method as above: closed bars, fixed settings, IS = first 60% / OOS = last 40% of each series, de-clustered events,
+excess over the asset's own unconditional mean in the same segment, bootstrap of random dates (2000 reps),
+BH-FDR q=0.05 over all OOS tests in this addendum. PASS = OOS q < 0.05 AND the in-sample effect has the same sign.
+Groups: crypto 1D, crypto 4h, US stocks 1D, gold 1D. No parameter is changed after seeing results.
+
+| ID | Hypothesis | Horizon |
+|----|------------|---------|
+| B1 | EMA50 crosses above EMA200 (golden cross): above-base return | 20 bars |
+| B2 | EMA50 crosses below EMA200 (death cross): below-base return | 20 bars |
+| B3 | EMA20 crosses above EMA50: above-base return | 20 bars |
+| B4 | EMA20 crosses below EMA50: below-base return | 20 bars |
+| B5 | Close crosses below lower Bollinger band (20,2): above-base return | 10 bars |
+| B6 | Close crosses above upper Bollinger band (20,2): below-base return | 10 bars |
+| B7 | RSI14 crosses below 30: above-base return | 10 bars |
+| B8 | RSI14 crosses above 70: below-base return | 10 bars |
+| B9 | MACD(12,26,9) line crosses above signal: above-base return | 10 bars |
+| B10 | MACD line crosses below signal: below-base return | 10 bars |
+| B11 | Long only while close > EMA200, else cash: shallower max drawdown than buy-and-hold, Sharpe not lower | full segment |
+| B12 | Long only while EMA50 > EMA200: same | full segment |
+| B13 | Long only while MACD > signal: same | full segment |
+
+Robustness rule (also fixed in advance): any B1-B10 cell that passes FDR is re-tested against a stricter null that shifts all
+assets' event dates by one common random offset, keeping the clustering of events across assets. It must also reach p < 0.05.

@@ -85,7 +85,7 @@
     return out;
   }
 
-  // ---- Basic indicators (shown for reference; not part of the backtested signals) ----
+  // ---- Basic indicators (backtested 25 Dec 2026: research/basic-summary.md) ----
   function ema(x, n) {
     const out = new Array(x.length).fill(null), k = 2 / (n + 1);
     let e = null, sum = 0, cnt = 0;
