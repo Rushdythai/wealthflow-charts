@@ -301,7 +301,7 @@
     $('evidence').innerHTML = `<h3>${t('evidence')}</h3>${untested ? `<div class="warn">${t('untested')}</div>` : ''}
       <div class="evid"><em class="ok">${t('pass')}</em><div>${t(a.cls === 'crypto' ? (S.tf === '4h' ? 'evTrend_c4h' : 'evTrend_c1d') : a.cls === 'us' ? 'evTrend_us' : 'evTrend')}</div></div>
       ${a.cls === 'crypto' ? `<div class="evid"><em class="ok">${t('pass')}</em><div>${t(S.tf === '4h' ? 'evBtc_c4h' : 'evBtc_c1d')}</div></div>` : ''}
-      <div class="evid"><em class="${crsiEv[0]}">${t(crsiEv[1])}</em><div>${t(crsiEv[2])}</div></div>
+      ${a.cls === 'crypto' ? '' : `<div class="evid"><em class="${crsiEv[0]}">${t(crsiEv[1])}</em><div>${t(crsiEv[2])}</div></div>`}
       <div class="evid"><em class="no">${t('fail')}</em><div>${t('evSt')}</div></div>
       ${basicEv.map(([c, l, k]) => `<div class="evid"><em class="${c}">${t(l)}</em><div>${t(k)}</div></div>`).join('')}
       <div class="note">${t('method')}</div>`;
