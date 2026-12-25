@@ -58,7 +58,7 @@
   phone.addEventListener('change', () => { if (S.bars) draw(); });
   // Bring the selected item into view inside its own row, without moving the page.
   const reveal = box => { const on = box.querySelector('.on'); if (on && box.scrollWidth > box.clientWidth) box.scrollLeft = on.offsetLeft - box.offsetLeft - (box.clientWidth - on.offsetWidth) / 2; };
-  const isNew = k => { const age = Date.now() - Date.parse(((C.NEW || {})[k] || '') + 'T00:00:00+07:00'); return age >= 0 && age < 7 * 864e5; };
+  const isNew = k => { const age = Date.now() - Date.parse(((C.NEW || {})[k] || '') + 'T00:00:00+07:00'); return age >= 0 && age < 3 * 864e5; };
   const dateTxt = d => new Date(d + 'T12:00:00+07:00').toLocaleDateString(S.lang === 'th' ? 'th-TH' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
   const badge = k => isNew(k) ? `<em class="new" title="${t('appUpd')} ${dateTxt(C.NEW[k])}">${t('isNew')}</em>` : '';
   const t = k => I18N[S.lang][k] || k;

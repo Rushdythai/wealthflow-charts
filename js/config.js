@@ -8,7 +8,7 @@ window.WF_CONFIG = {
   // Link back to the main WealthFlow app (used by the sidebar items).
   APP_URL: 'https://wealthflow-ashy.vercel.app/',
 
-  // "New" badges: each shows for 7 days from its date (Thai time), then disappears by itself.
+  // "New" badges: each shows for 3 days from its date (Thai time), then disappears by itself.
   // Every time something is added or updated, put the date here.
   NEW: {
     charts: '2026-12-25',    // menu item: phone layout, tested EMA/Bollinger/RSI/MACD
