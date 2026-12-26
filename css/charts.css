@@ -105,3 +105,5 @@ main{padding:20px clamp(16px,2.5vw,28px) 28px;display:flex;flex-direction:column
 [data-tone=black] aside{border-right:1px solid var(--line)}
 .looks button{display:grid;place-items:center;padding:0!important}.looks i{width:20px;height:20px;border-radius:50%;box-shadow:0 0 0 1.5px color-mix(in srgb,var(--muted) 65%,transparent)}.looks .on i{box-shadow:0 0 0 2px var(--panel),0 0 0 4px var(--accent)}
 [data-tone=black] .nav.on{background:#23262d}
+.iconbtn{width:44px;height:44px;flex:none;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);display:grid;place-items:center;padding:0}
+@media(max-width:860px){html[lang=en] .top .sechead h1{font-size:17px}}

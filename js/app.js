@@ -94,6 +94,13 @@
     $('legend').innerHTML = lg.map(([c, k, o]) => `<span><i style="background:${c};opacity:${o}"></i>${t(k)}</span>`).join('');
   }
   document.querySelectorAll('[data-lang]').forEach(b => b.onclick = () => { S.lang = b.dataset.lang; store.set('wf-lang', S.lang); renderAll(false); });
+  // Inside WealthFlow the app's own design picker replaces the three colour dots (look.js is added when the page is copied into the app).
+  if (window.WFLook) {
+    const box = document.querySelector('.looks'), btn = document.createElement('button'); btn.type = 'button'; btn.className = 'iconbtn'; btn.setAttribute('aria-haspopup', 'dialog');
+    btn.innerHTML = '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.3 0 2-.9 2-2 0-1.2-.9-1.6-.9-2.6 0-1 .8-1.7 1.9-1.7h2a4 4 0 0 0 4-4C21 6.3 17 3 12 3z"/><g fill="currentColor" stroke="none"><circle cx="7.5" cy="12" r="1.3"/><circle cx="9.8" cy="7.9" r="1.3"/><circle cx="14.5" cy="7.5" r="1.3"/></g></svg>';
+    box.replaceWith(btn); btn.setAttribute('aria-label', S.lang === 'en' ? 'App design' : 'ดีไซน์ของแอป');
+    window.WFLook({ btn, lang: () => S.lang, still: () => store.get('wf_motion', 'on') === 'off', changed: () => { const d = document.documentElement.dataset; S.theme = d.tone || d.theme; renderAll(false); } });
+  }
   document.querySelectorAll('[data-theme-btn]').forEach(b => b.onclick = () => {
     S.theme = setLook(b.dataset.themeBtn); renderAll(false);
   });
