@@ -7,8 +7,8 @@
 <title>WealthFlow · กราฟเทคนิค</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/charts.css?v=16">
-<script>try{var t=localStorage.getItem('wf-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="css/charts.css?v=17">
+<script>try{var t=localStorage.getItem('wf-theme')||'auto',d=document.documentElement,k=t==='auto'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):t;d.dataset.theme=k==='light'?'light':'dark';if(k==='black')d.dataset.tone='black'}catch(e){}</script>
 </head>
 <body>
 <div class="app">
@@ -26,7 +26,7 @@
     <div class="top">
       <div class="sechead"><h1 data-i="title"></h1><p data-i="sub"></p></div>
       <div class="toggle" role="group" aria-label="Language"><button data-lang="th">TH</button><button data-lang="en">EN</button></div>
-      <div class="toggle" role="group" aria-label="Theme"><button data-theme-btn="light" data-i="light"></button><button data-theme-btn="dark" data-i="dark"></button></div>
+      <div class="toggle looks" role="group" aria-label="Theme"><button data-theme-btn="light"><i style="background:#fff"></i></button><button data-theme-btn="dark"><i style="background:#163a68"></i></button><button data-theme-btn="black"><i style="background:#000"></i></button></div>
     </div>
     <nav class="cats" id="cats" aria-label="Asset type"></nav>
     <div class="assets" id="assets" role="tablist"></div>
@@ -60,10 +60,10 @@
   <a data-app="#edit"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg><span data-i="tab3"></span></a>
 </nav>
 <script src="https://unpkg.com/lightweight-charts@5.0.9/dist/lightweight-charts.standalone.production.js"></script>
-<script src="js/config.js?v=16"></script>
-<script src="js/i18n.js?v=16"></script>
-<script src="js/indicators.js?v=16"></script>
-<script src="js/data.js?v=16"></script>
-<script src="js/app.js?v=16"></script>
+<script src="js/config.js?v=17"></script>
+<script src="js/i18n.js?v=17"></script>
+<script src="js/indicators.js?v=17"></script>
+<script src="js/data.js?v=17"></script>
+<script src="js/app.js?v=17"></script>
 </body>
 </html>

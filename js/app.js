@@ -24,7 +24,9 @@
     const rest = C.ASSETS.filter(a => a.cls !== 'crypto');
     C.ASSETS = [...C.ASSETS.filter(a => a.cls === 'crypto'), { id: 'BTC', name: 'Bitcoin', cls: 'crypto', source: 'binance', symbol: 'BTCUSDT', kucoin: 'BTC-USDT', venue: 'Reference', color: '#f7931a', ref: true }, ...rest];
   }
-  if (qs.get('theme') === 'dark' || qs.get('theme') === 'light') { document.documentElement.dataset.theme = qs.get('theme'); try { localStorage.setItem('wf-theme', qs.get('theme')); } catch (e) {} }
+  // Look: light, dark (navy), black or auto; the same choice as the app (saved under wf-theme).
+  const setLook = v => { const k = v === 'auto' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : v, d = document.documentElement; d.dataset.theme = k === 'light' ? 'light' : 'dark'; if (k === 'black') d.dataset.tone = 'black'; else delete d.dataset.tone; try { localStorage.setItem('wf-theme', v); } catch (e) {} return k; };
+  if (['light', 'dark', 'black', 'auto'].includes(qs.get('theme'))) setLook(qs.get('theme'));
   if (qs.get('lang') === 'th' || qs.get('lang') === 'en') { try { localStorage.setItem('wf-lang', qs.get('lang')); } catch (e) {} }
   const DEMO = qs.has('demo');
   const TF_SEC = { '15m': 900, '30m': 1800, '1h': 3600, '4h': 14400, '1d': 86400, '1w': 604800, '1M': 2678400 };
@@ -42,7 +44,7 @@
   };
   const S = {
     lang: store.get('wf-lang', 'th'),
-    theme: document.documentElement.dataset.theme || 'light',
+    theme: document.documentElement.dataset.tone || document.documentElement.dataset.theme || 'light',
     cat: 'all',
     asset: (qs.get('asset') || store.get('wf-chart-asset', C.ASSETS[0].id)).toUpperCase(),
     tf: qs.get('tf') || store.get('wf-chart-tf', C.DEFAULT_TF),
@@ -81,7 +83,7 @@
     document.querySelector('meta[name=theme-color]').content = css('--bg');
     document.querySelectorAll('[data-i]').forEach(el => { el.textContent = t(el.dataset.i); });
     document.querySelectorAll('[data-lang]').forEach(b => b.classList.toggle('on', b.dataset.lang === S.lang));
-    document.querySelectorAll('[data-theme-btn]').forEach(b => b.classList.toggle('on', b.dataset.themeBtn === S.theme));
+    document.querySelectorAll('[data-theme-btn]').forEach(b => { const on = b.dataset.themeBtn === S.theme; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', t(b.dataset.themeBtn)); });
     document.querySelectorAll('[data-app]').forEach(a => { a.href = C.APP_URL + a.dataset.app; });
     $('upd').textContent = t('updated') + ' ' + new Date().toLocaleTimeString(S.lang === 'th' ? 'th-TH' : 'en-GB', { hour: '2-digit', minute: '2-digit' });
     const lg = [['var(--accent)', 'lgBand', '.5'], ['var(--up)', 'lgSt', '1']];
@@ -93,7 +95,7 @@
   }
   document.querySelectorAll('[data-lang]').forEach(b => b.onclick = () => { S.lang = b.dataset.lang; store.set('wf-lang', S.lang); renderAll(false); });
   document.querySelectorAll('[data-theme-btn]').forEach(b => b.onclick = () => {
-    S.theme = b.dataset.themeBtn; document.documentElement.dataset.theme = S.theme; store.set('wf-theme', S.theme); renderAll(false);
+    S.theme = setLook(b.dataset.themeBtn); renderAll(false);
   });
 
   // ---------- category tabs, asset chips, timeframes ----------

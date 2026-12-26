@@ -45,7 +45,7 @@ window.WF_I18N = {
     evRsi_c: 'RSI: ต่ำกว่า 30 หรือสูงกว่า 70 ไม่ได้บอกว่าราคาจะกลับตัว',
     evMacd: 'MACD: จังหวะตัดเส้นสัญญาณ ไม่ผ่านเกณฑ์ทั้งขาขึ้นและขาลง',
     evBasicNa: 'EMA, Bollinger, RSI, MACD: ยังไม่ได้ทดสอบกับสินทรัพย์กลุ่มนี้',
-    pending: 'แท่งล่าสุดยังไม่ปิด', updated: 'อัปเดต', light: 'สว่าง', dark: 'มืด', ch24: 'จากแท่งก่อน', demo: 'โหมดตัวอย่าง: ข้อมูลย้อนหลัง ไม่ใช่ราคาสด'
+    pending: 'แท่งล่าสุดยังไม่ปิด', updated: 'อัปเดต', light: 'สว่าง', dark: 'น้ำเงินเข้ม', black: 'ดำสนิท', ch24: 'จากแท่งก่อน', demo: 'โหมดตัวอย่าง: ข้อมูลย้อนหลัง ไม่ใช่ราคาสด'
   },
   en: {
     tab1: 'Invest', tab2: 'Goals', tab3: 'Edit', tab4: 'Charts', tab5: 'Calendar', tab6: 'Bot', nav6: 'Practice bot',
@@ -93,6 +93,6 @@ window.WF_I18N = {
     evRsi_c: 'RSI: below 30 or above 70 did not predict a reversal',
     evMacd: 'MACD: signal-line crosses failed in both directions',
     evBasicNa: 'EMA, Bollinger, RSI, MACD: not tested on this asset type',
-    pending: 'Latest bar still open', updated: 'Updated', light: 'Light', dark: 'Dark', ch24: 'vs previous bar', demo: 'Demo mode: historical data, not live prices'
+    pending: 'Latest bar still open', updated: 'Updated', light: 'Light', dark: 'Navy', black: 'Black', ch24: 'vs previous bar', demo: 'Demo mode: historical data, not live prices'
   }
 };
